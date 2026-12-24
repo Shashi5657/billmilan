@@ -220,6 +220,9 @@ def test_photos_are_deleted_after_a_while_but_not_the_values():
 
 # ---------- online ----------
 
+def test_bills_are_not_kept_in_any_cache():
+    assert new_shop().get(NOVEMBER).headers["cache-control"] == "private, no-store"
+
 def test_api_answers_only_the_website(monkeypatch):
     monkeypatch.setattr(settings, "WEB_SECRET", "secret")
     client = TestClient(app)

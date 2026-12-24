@@ -8,13 +8,15 @@ supplier reported the bill to the government. The reported bills are in a file c
 BillMilan reads photos of the shop's purchase bills, compares them with GSTR-2B, and shows which
 tax credit is at risk and why.
 
-**Work in progress.** It runs on your own computer. Putting it online comes next.
+**Live: https://billmilan.vercel.app** (the sample shop needs no account). Please use invented bills
+for now: the rules have not been checked by an accountant yet. After a quiet time, the first page can
+take some seconds.
 
 ## How it works
 
 1. **Read:** an AI model copies the text of a bill photo. It never calculates.
 2. **Check:** code checks the GST number's check character, the date, and that price + tax = total.
-   A bill that fails a check goes to a person and is not saved.
+   A bill that fails a check goes to a person before it is compared.
 3. **Match:** code compares the bills with GSTR-2B, strict rules first. No AI is involved, so the
    same bills always give the same result, with a reason for each one.
 

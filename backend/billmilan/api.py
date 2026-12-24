@@ -53,7 +53,9 @@ async def only_the_website(request: Request, call_next):
         return JSONResponse({"detail": "Please use the website."}, 403)
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
         return JSONResponse({"detail": "This file is too big."}, 413)
-    return await call_next(request)
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "private, no-store")  # bills are nobody else's business
+    return response
 
 
 # ---------- errors: one place decides the status code of each kind ----------
