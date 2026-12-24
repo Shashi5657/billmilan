@@ -94,7 +94,7 @@ def _check_sums(money: dict[str, Decimal], same_state: bool | None) -> dict[str,
         problems["total"] = "The price before tax or the final total is missing."
     # The strongest check: one misread digit almost always breaks this sum.
     elif abs(money["taxable_value"] + tax + money["round_off"] - money["total"]) > ROUNDING:
-        problems["total"] = "Price, tax and total don't add up. One of the amounts was misread."
+        problems["total"] = "Price, tax and total don't add up. One amount was misread, or the bill has a mistake."
     if not tax:
         problems["tax"] = "No GST was found on this bill."
     elif money["igst"] and (money["cgst"] or money["sgst"]):

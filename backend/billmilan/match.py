@@ -5,6 +5,7 @@ runs, so a loose rule can never steal a bill that has an exact partner.
 """
 
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
@@ -88,21 +89,23 @@ def _one_typing_mistake(a: Bill, b: Bill) -> bool:
 
 # ---------- the rules, strict to loose ----------
 
+# The first value names what both bills must share. Bills are grouped by it, so each bill is only
+# compared with a few others and not with the whole list (like a Map from supplier to bills).
 RULES = [
-    (Status.MATCHED, "",
-     lambda a, b: _same_supplier(a, b) and _same_number(a, b) and _same_amounts(a, b)),
-    (Status.AMOUNTS_DIFFER, "",
-     lambda a, b: _same_supplier(a, b) and _same_number(a, b)),
-    (Status.PROBABLY_SAME, "The bill number is written differently.",
-     lambda a, b: _same_supplier(a, b) and _same_parts(a, b) and _same_amounts(a, b)),
+    ("supplier_gstin", Status.MATCHED, "",
+     lambda a, b: _same_number(a, b) and _same_amounts(a, b)),
+    ("supplier_gstin", Status.AMOUNTS_DIFFER, "",
+     lambda a, b: _same_number(a, b)),
+    ("supplier_gstin", Status.PROBABLY_SAME, "The bill number is written differently.",
+     lambda a, b: _same_parts(a, b) and _same_amounts(a, b)),
     # A shop may buy the same thing for the same price again and again, so the same amount
     # is not enough: the date must also be the same, and the number almost the same.
-    (Status.PROBABLY_SAME, "The bill number has a small difference.",
-     lambda a, b: _same_supplier(a, b) and _same_amounts(a, b) and a.date == b.date and _one_typing_mistake(a, b)),
-    (Status.PROBABLY_SAME, "The supplier's GST number is different.",
-     lambda a, b: _same_parts(a, b) and _same_amounts(a, b) and a.date == b.date),
-    (Status.AMOUNTS_DIFFER, "The bill number is also written differently.",
-     lambda a, b: _same_supplier(a, b) and _same_parts(a, b)),
+    ("supplier_gstin", Status.PROBABLY_SAME, "The bill number has a small difference.",
+     lambda a, b: _same_amounts(a, b) and a.date == b.date and _one_typing_mistake(a, b)),
+    ("date", Status.PROBABLY_SAME, "The supplier's GST number is different.",
+     lambda a, b: _same_parts(a, b) and _same_amounts(a, b)),
+    ("supplier_gstin", Status.AMOUNTS_DIFFER, "The bill number is also written differently.",
+     lambda a, b: _same_parts(a, b)),
 ]
 
 
@@ -110,8 +113,11 @@ def compare(bills: list[Bill], entries: list[Bill], period_end: date) -> list[Re
     bills, results = _without_duplicates(bills)
     entries = list(entries)
 
-    for status, reason, rule in RULES:
-        pairs = [(a, b) for a in bills for b in entries if rule(a, b)]
+    for shared, status, reason, rule in RULES:
+        groups = defaultdict(list)
+        for entry in entries:
+            groups[getattr(entry, shared)].append(entry)
+        pairs = [(a, b) for a in bills for b in groups[getattr(a, shared)] if rule(a, b)]
         # If one bill fits several entries, the most similar numbers go first.
         for bill, entry in sorted(pairs, key=lambda pair: -_likeness(*pair)):
             if _contains(bills, bill) and _contains(entries, entry):

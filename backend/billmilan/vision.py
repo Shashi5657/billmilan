@@ -33,6 +33,14 @@ class AIProblem(Exception):
     """The AI could not be used. The message is written for the user."""
 
 
+class AIBusy(AIProblem):
+    """The free limit is reached for a moment. Try again after this many seconds."""
+
+    def __init__(self, seconds: float):
+        super().__init__(f"The AI's free limit is reached. It continues in {seconds:.0f} seconds.")
+        self.seconds = seconds
+
+
 class PrintedText(BaseModel):
     """What the bill says, as text. None means: not on the bill, or not readable."""
 
