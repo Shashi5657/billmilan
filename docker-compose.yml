@@ -1,0 +1,20 @@
+# The database:  docker compose up -d --wait
+# Port 5434, so it doesn't get in the way of another PostgreSQL on this computer.
+name: billmilan
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: billmilan
+      POSTGRES_PASSWORD: billmilan  # local only; the port is not reachable from other computers
+      POSTGRES_DB: billmilan
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U billmilan"]
+      interval: 3s
+      retries: 20
+volumes:
+  db-data:

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
@@ -22,5 +24,14 @@ export function SiteFooter() {
         <a className="link self-start decoration-white/60" href="https://github.com/Shashi5657/billmilan">Code on GitHub</a>
       </div>
     </footer>
+  );
+}
+
+export function Loading({ text = "Loading…", error }: { text?: string; error?: string }) {
+  return (
+    <main className="gutter min-h-[60vh] py-16" role="status">
+      <p className="text-xl">{error || text}</p>
+      {error && <button className="button mt-5" onClick={() => location.reload()}>Try again</button>}
+    </main>
   );
 }

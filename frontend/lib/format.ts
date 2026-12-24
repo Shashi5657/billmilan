@@ -26,3 +26,11 @@ export function month(iso: string): string {
 export function count(number: number, word: string): string {
   return `${number} ${word}${number === 1 ? "" : "s"}`;
 }
+
+/** The finished months before today, newest first: GSTR-2B comes out after the month has ended. */
+export function lastMonths(today: Date, number: number): string[] {
+  return Array.from({ length: number }, (_, index) => {
+    const first = new Date(today.getFullYear(), today.getMonth() - 1 - index, 1);
+    return `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}`;
+  });
+}

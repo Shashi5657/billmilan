@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { OwnShop } from "@/components/own-shop";
+import { Start } from "@/components/start";
 
 export const metadata: Metadata = { title: "Check my bills" };
 
 export default function Page() {
-  return <OwnShop />;
+  return <Start />;
 }

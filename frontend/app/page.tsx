@@ -28,7 +28,7 @@ export default function Home() {
                 <Link className="button" href="/sample">Try the sample shop</Link>
                 <Link className="button-plain" href="/check">Check my bills</Link>
               </div>
-              <p className="mt-4 text-carbon-soft">Free, without an account. The sample shop and its bills are invented.</p>
+              <p className="mt-4 text-carbon-soft">The sample shop needs no account. Its bills are invented.</p>
             </div>
             <TwoCopies />
           </div>
@@ -59,7 +59,7 @@ export default function Home() {
           <div className="gutter grid gap-x-14 gap-y-8 py-14 md:grid-cols-3">
             <h2 className="text-3xl sm:text-4xl">Good to know before you start</h2>
             <p><strong>AI only copies the text.</strong> Normal code does all the calculations and the matching, so the same bills always give the same result.</p>
-            <p><strong>Your bills are not saved.</strong> The list disappears when you close the page. Each photo is sent once to an AI company to be read.</p>
+            <p><strong>You can delete everything.</strong> Your bills are saved in your account, and only your account can open them. Each photo is sent to an AI company to be read.</p>
           </div>
         </section>
       </main>

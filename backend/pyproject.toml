@@ -4,10 +4,12 @@ version = "0.1.0"
 description = "Compares a shop's purchase bills with its GSTR-2B and shows which tax credit is at risk."
 requires-python = ">=3.12"
 dependencies = [
+    "argon2-cffi>=25.1.0",
     "fastapi>=0.168.4",
     "openai>=3.76.1",
     "pillow>=13.0.0",
-    "pydantic>=2.14.4",
+    "psycopg[binary,pool]>=3.3.11",
+    "pydantic[email]>=2.14.4",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.37",
     "uvicorn>=0.58.0",

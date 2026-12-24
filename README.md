@@ -6,7 +6,7 @@ supplier reported the bill to the government. The reported bills are in a file c
 BillMilan reads photos of the shop's purchase bills, compares them with GSTR-2B, and shows which
 tax credit is at risk and why.
 
-**Work in progress.** The website runs on your own computer. Accounts and saved bills come next.
+**Work in progress.** It runs on your own computer. Putting it online comes next.
 
 ## How it works
 
@@ -21,12 +21,13 @@ tax credit is at risk and why.
 
 ## Try it
 
-Needs [uv](https://docs.astral.sh/uv/) and Node.js 20 or newer. Everything in `backend/samples` is
-invented.
+Needs [uv](https://docs.astral.sh/uv/), Node.js 20 or newer, and Docker for the database. Everything
+in `backend/samples` is invented.
 
-Start the API:
+Start the database and the API:
 
 ```
+docker compose up -d --wait
 cd backend
 uv run uvicorn billmilan.api:app --port 8010
 ```
@@ -39,7 +40,7 @@ npm install
 npm run dev
 ```
 
-The sample shop works without a key. To read your own photos, copy `backend/.env.example` to
+The sample shop works without a key or an account. To read your own photos, copy `backend/.env.example` to
 `backend/.env`, add a [Groq](https://console.groq.com/keys) key and start the API again. Photos are
 sent to the AI provider, so don't use real bills unless you are allowed to share them.
 
@@ -51,6 +52,21 @@ uv run billmilan match samples/shop-bills.csv samples/gstr2b.json
 uv run billmilan read --shop 37EWJXT9430K1Z8 --save my-bills.local.csv samples/photos/*.jpg
 ```
 
+To see the numbers page, make your account an admin: `uv run billmilan admin you@example.com`
+
+## Built to be safe
+
+- **Each shop sees only its own bills.** Requests run with a PostgreSQL role that has row level
+  security, so even a query without a `WHERE` can't return another shop's rows.
+- **No photo gets lost.** Photos wait in a queue in PostgreSQL (`FOR UPDATE SKIP LOCKED`). If the
+  server stops while reading one, its lock ends and the photo is read again. A worker that comes
+  back late can't overwrite newer work.
+- **The free AI limit is respected.** When it is reached, the whole queue pauses for as long as the
+  provider asks. There are daily limits per shop and for all shops together.
+- **Accounts:** Argon2 password hashes, sessions stored as hashes, limited password guesses, and one
+  button that deletes everything.
+- **Numbers page:** speed, errors, cost, and how often a person was needed.
+
 ## Code
 
 | | |
@@ -58,7 +74,10 @@ uv run billmilan read --shop 37EWJXT9430K1Z8 --save my-bills.local.csv samples/p
 | `backend/billmilan/vision.py` | asks the AI to copy a photo, the only file that talks to an AI |
 | `backend/billmilan/check.py`, `gstin.py` | check what the AI copied |
 | `backend/billmilan/gstr2b.py`, `match.py` | read GSTR-2B and compare |
-| `backend/billmilan/api.py` | the web API, which keeps nothing |
+| `backend/billmilan/photo_queue.py` | the queue that reads photos in the background |
+| `backend/billmilan/schema.sql`, `db.py` | tables, and the rules that separate the shops |
+| `backend/billmilan/accounts.py`, `limits.py` | accounts and daily limits |
+| `backend/billmilan/api.py` | the web API |
 | `frontend/components` | the screens (Next.js) |
 | `frontend/lib` | the list of bills, totals and messages, without any screen code |
 
@@ -81,7 +100,7 @@ real numbers do.
 ## Tests
 
 ```
-cd backend && uv run pytest
+cd backend && uv run pytest        # needs the database, uses its own copy
 cd backend && uv run python evals/read_photos.py --saved
 cd frontend && npm test
 ```
@@ -91,5 +110,7 @@ cd frontend && npm test
 - A misread bill number or date can pass the checks, because nothing on the bill confirms it.
 - Credit notes, corrected bills and imports are counted, but not compared.
 - Only the JSON file of GSTR-2B is supported, and it has not been tried with a real one yet.
-- Nothing is saved yet: closing the page clears the bills.
+- Each month is compared by itself. A bill that the supplier reports one month late is shown as
+  missing in the first month and as "no bill found" in the next.
+- A forgotten password can't be reset by email yet.
 - It compares two lists. It is not tax advice, so ask an accountant before claiming anything.

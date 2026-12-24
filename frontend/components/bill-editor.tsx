@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { checkBill } from "@/lib/api";
-import { isReady, type Item } from "@/lib/bills";
-import type { CheckedPhoto, FieldName, Fields } from "@/lib/types";
+import { isBlank, isReady, type Item } from "@/lib/bills";
+import type { FieldName, Fields, Problems } from "@/lib/types";
 
 const LABELS: Record<FieldName, string> = {
   supplier_name: "Supplier", supplier_gstin: "Supplier’s GST number", buyer_gstin: "Your GST number on the bill",
@@ -15,32 +14,39 @@ const MONEY: FieldName[] = ["taxable_value", "cgst", "sgst", "igst", "cess", "ro
 
 type Props = {
   item: Item;
-  shopGstin: string;
-  onChecked: (checked: CheckedPhoto) => void;
-  onKeep: () => void;
-  onRemove: () => void;
+  firstFields: Fields;
+  onCheck: (fields: Fields) => Promise<void>;
+  onKeep: () => Promise<void>;
+  onRemove: () => Promise<void>;
+  onNext?: () => void;
 };
 
-export function BillEditor({ item, shopGstin, onChecked, onKeep, onRemove }: Props) {
-  const { problems, usable } = item.checked!;
-  const [fields, setFields] = useState<Fields>(item.checked!.fields);
+export function BillEditor({ item, firstFields, onCheck, onKeep, onRemove, onNext }: Props) {
+  const blank = isBlank(firstFields);
+  const problems: Problems = blank ? {} : item.checked?.problems ?? {};
+  const [fields, setFields] = useState(firstFields);
   const [changed, setChanged] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function check(next: Fields) {
+  async function run(action: () => Promise<void>) {
     setBusy(true);
     setError("");
     try {
-      const checked = await checkBill(shopGstin, next);
-      setFields(checked.fields);
-      setChanged(false);
-      onChecked(checked);
+      await action();
     } catch (problem) {
       setError((problem as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+
+  function check(next: Fields) {
+    run(async () => {
+      await onCheck(next);
+      setFields(next);
+      setChanged(false);
+    });
   }
 
   const wrong = (name: FieldName) => name in problems || ("tax" in problems && ["cgst", "sgst", "igst"].includes(name));
@@ -55,7 +61,7 @@ export function BillEditor({ item, shopGstin, onChecked, onKeep, onRemove }: Pro
         <a href={item.photo} target="_blank" className="link block"><img src={item.photo} alt={`Photo of the bill ${fields.bill_number ?? item.label}`} className="max-h-[80vh] w-full rounded-md bg-carbon/10 object-contain" /><span className="mt-2 block">Open the photo in full size</span></a>
       )}
       <form onSubmit={(event) => { event.preventDefault(); check(fields); }}>
-        <h2 className="text-2xl">{isReady(item) ? "This bill is ready" : "Compare with the photo"}</h2>
+        <h2 className="text-2xl">{isReady(item) ? "This bill is ready" : item.photo ? "Compare with the photo" : "Fill in this bill"}</h2>
         {messages.length > 0 && (
           <ul className="mt-3 space-y-1 rounded-md bg-yellow-copy px-4 py-3">
             {messages.map((message) => <li key={message}>{message}</li>)}
@@ -88,10 +94,11 @@ export function BillEditor({ item, shopGstin, onChecked, onKeep, onRemove }: Pro
           {notABill
             ? <button type="button" className="button-plain" disabled={busy} onClick={() => check({ ...fields, document: "tax_invoice" })}>It is a tax invoice</button>
             : <button className="button" disabled={busy || (!changed && isReady(item))}>{busy ? "Checking…" : "Check this bill"}</button>}
-          {!isReady(item) && usable && !changed && (
-            <button type="button" className="button-plain" onClick={onKeep}>The bill really says this</button>
+          {!isReady(item) && item.checked?.usable && !changed && (
+            <button type="button" className="button-plain" disabled={busy} onClick={() => run(onKeep)}>The bill really says this</button>
           )}
-          <button type="button" className="button-plain" onClick={onRemove}>Remove</button>
+          <button type="button" className="button-plain" disabled={busy} onClick={() => run(onRemove)}>Remove</button>
+          {onNext && !changed && <button type="button" className="button" onClick={onNext}>Next bill to review</button>}
         </div>
       </form>
     </div>

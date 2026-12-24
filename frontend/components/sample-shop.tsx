@@ -1,41 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getSample } from "@/lib/api";
-import type { Item } from "@/lib/bills";
 import type { Sample } from "@/lib/types";
+import { useSampleBills } from "@/lib/use-sample-bills";
 import { Checker } from "./checker";
-import { SiteHeader } from "./site-header";
+import { Loading, SiteFooter, SiteHeader } from "./site-header";
 
 export function SampleShop() {
   const [sample, setSample] = useState<Sample>();
   const [error, setError] = useState("");
-
   useEffect(() => {
     getSample().then(setSample, (problem: Error) => setError(problem.message));
   }, []);
 
-  if (!sample) {
-    return (
-      <>
-        <SiteHeader />
-        <main className="gutter py-16" role="status">
-          <p className="text-xl">{error || "Opening the sample shop…"}</p>
-          {error && <button className="button mt-5" onClick={() => location.reload()}>Try again</button>}
-        </main>
-      </>
-    );
-  }
+  return (
+    <>
+      <SiteHeader><Link className="link" href="/check">Check my bills</Link></SiteHeader>
+      {sample ? <Ready sample={sample} /> : <Loading text="Opening the sample shop…" error={error} />}
+      <SiteFooter />
+    </>
+  );
+}
 
-  const items: Item[] = sample.photos.map(({ name, ...checked }) => ({
-    id: name, label: name, state: "read", checked, photo: `/api/sample/photos/${name}`,
-  }));
+function Ready({ sample }: { sample: Sample }) {
   return (
     <Checker
-      sample
+      title="The sample shop’s bills"
+      intro="Example Electricals has 14 photos for November 2026. AI has read them already. Finish the bills to review, then compare."
       shop={{ name: "Example Electricals", gstin: sample.shop_gstin }}
-      firstItems={items}
-      firstFile={{ name: "gstr2b.json", text: sample.gstr2b }}
+      bills={useSampleBills(sample)}
     />
   );
 }

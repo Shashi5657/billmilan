@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { count, day, month, rupees } from "@/lib/format";
 import { supplierMessages, whatsappLink } from "@/lib/message";
-import { applyAnswers, totals, type Answers } from "@/lib/result";
-import type { Bill, Report, Result, Status } from "@/lib/types";
+import { applyAnswers, savedAnswers, totals } from "@/lib/result";
+import type { AnswerValue, Bill, Report, Result, Shop, Status } from "@/lib/types";
 
 // In the order in which the shop should work on them.
 const GROUPS: { status: Status; title: string; help: string }[] = [
@@ -17,15 +17,33 @@ const GROUPS: { status: Status; title: string; help: string }[] = [
   { status: "Matched", title: "Matched", help: "Nothing to do." },
 ];
 
-type Props = { report: Report; shop: { name: string; gstin: string }; onBack: () => void };
+type Props = {
+  report: Report;
+  shop: Shop;
+  onBack: () => void;
+  onAnswer?: (result: Result, answer: AnswerValue) => Promise<void>;
+};
 
-export function Results({ report, shop, onBack }: Props) {
-  const [answers, setAnswers] = useState<Answers>({});
+export function Results({ report, shop, onBack, onAnswer }: Props) {
+  const [answers, setAnswers] = useState(() => savedAnswers(report.results));
+  const [error, setError] = useState("");
   const results = applyAnswers(report.results, answers);
   const total = totals(results);
   const messages = supplierMessages(results, shop, report.period_end);
   const questions = report.results.flatMap((result, index) => (result.status === "Probably the same bill" ? [{ result, index }] : []));
   const notChecked = Object.entries(report.not_checked);
+
+  async function give(index: number, answer: AnswerValue) {
+    const before = answers;
+    setAnswers({ ...answers, [index]: answer }); // show it at once, and undo it if saving fails
+    setError("");
+    try {
+      await onAnswer?.(report.results[index], answer);
+    } catch (problem) {
+      setAnswers(before);
+      setError((problem as Error).message);
+    }
+  }
 
   return (
     <main>
@@ -45,6 +63,7 @@ export function Results({ report, shop, onBack }: Props) {
         <section className="bg-yellow-copy">
           <div className="gutter py-10">
             <h2 className="text-3xl">Is this the same bill?</h2>
+            {error && <p role="alert" className="mt-3 font-semibold text-stamp">{error}</p>}
             <ul className="mt-6 grid gap-6">
               {questions.map(({ result, index }) => (
                 <li key={index} className="grid items-center gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto]">
@@ -54,7 +73,7 @@ export function Results({ report, shop, onBack }: Props) {
                     {(["same", "different"] as const).map((answer) => (
                       <button key={answer} aria-pressed={answers[index] === answer}
                         className={answers[index] === answer ? "button" : "button-plain"}
-                        onClick={() => setAnswers({ ...answers, [index]: answer })}>
+                        onClick={() => give(index, answer)}>
                         {answer === "same" ? "Yes, same" : "No, different"}
                       </button>
                     ))}

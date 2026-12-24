@@ -1,28 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { isReady, type Item } from "@/lib/bills";
 import { rupees } from "@/lib/format";
 
 type Props = {
   items: Item[];
-  selected?: string;
-  waitUntil: number;
+  openId?: string;
+  pauseSeconds: number;
   onOpen: (id: string) => void;
   onAgain: (id: string) => void;
   onRemove: (id: string) => void;
 };
 
-export function BillList({ items, selected, waitUntil, onOpen, onAgain, onRemove }: Props) {
+export function BillList({ items, openId, pauseSeconds, onOpen, onAgain, onRemove }: Props) {
   const done = items.filter((item) => item.state === "read").length;
-  const busy = items.some((item) => item.state === "waiting" || item.state === "reading");
+  const busy = items.some((item) => item.state !== "read" && item.state !== "failed");
   return (
     <div>
       {busy && (
         <div className="mb-5">
           <p role="status">Read {done} of {items.length} photos</p>
           <progress className="mt-1 h-3 w-full appearance-none overflow-hidden rounded-sm bg-carbon/15 [&::-moz-progress-bar]:bg-carbon [&::-webkit-progress-bar]:bg-carbon/15 [&::-webkit-progress-value]:bg-carbon" value={done} max={items.length} aria-label="Photos read" />
-          <Pause until={waitUntil} />
+          {pauseSeconds > 3 && pauseSeconds < Infinity && (
+            <p className="text-carbon-soft">The AI’s free limit is reached. Reading continues {inTime(pauseSeconds)}. You can close this page.</p>
+          )}
         </div>
       )}
       <ul className="border-t-2 border-carbon">
@@ -31,8 +32,8 @@ export function BillList({ items, selected, waitUntil, onOpen, onAgain, onRemove
             {item.state === "read" ? (
               <button
                 onClick={() => onOpen(item.id)}
-                aria-pressed={item.id === selected}
-                className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-2 py-2 text-left hover:bg-pink-soft ${item.id === selected ? "bg-pink-copy hover:bg-pink-copy" : ""}`}
+                aria-pressed={item.id === openId}
+                className={`flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-2 py-2 text-left hover:bg-pink-soft ${item.id === openId ? "bg-pink-copy hover:bg-pink-copy" : ""}`}
               >
                 <Name item={item} />
                 {isReady(item)
@@ -46,12 +47,13 @@ export function BillList({ items, selected, waitUntil, onOpen, onAgain, onRemove
                   <>
                     <span className="flex gap-4">
                       <button className="link min-h-11 cursor-pointer" onClick={() => onAgain(item.id)}>Try again</button>
+                      {item.photo && <button className="link min-h-11 cursor-pointer" onClick={() => onOpen(item.id)}>Type it in</button>}
                       <button className="link min-h-11 cursor-pointer" onClick={() => onRemove(item.id)}>Remove</button>
                     </span>
                     <span role="alert" className="w-full text-stamp">{item.error}</span>
                   </>
                 ) : (
-                  <span className="text-carbon-soft">{item.state === "reading" ? "Reading…" : "Waiting"}</span>
+                  <span className="text-carbon-soft">{{ uploading: "Uploading…", reading: "Reading…", waiting: "Waiting" }[item.state]}</span>
                 )}
               </div>
             )}
@@ -74,13 +76,8 @@ function Name({ item }: { item: Item }) {
   );
 }
 
-/** Counts down while the AI's free limit is reached. */
-function Pause({ until }: { until: number }) {
-  const [now, setNow] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, []);
-  const seconds = now ? Math.ceil((until - now) / 1000) : 0;
-  return seconds > 0 ? <p className="text-carbon-soft">The free AI limit is reached. Continues in {seconds} s.</p> : null;
+function inTime(seconds: number): string {
+  if (seconds < 90) return `in ${seconds} seconds`;
+  if (seconds < 5400) return `in ${Math.round(seconds / 60)} minutes`;
+  return `in ${Math.round(seconds / 3600)} hours`;
 }

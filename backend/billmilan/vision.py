@@ -9,17 +9,15 @@ import json
 import os
 import time
 from collections.abc import Callable
-from pathlib import Path
+from dataclasses import dataclass
 from typing import Literal
 
 import openai
-from dotenv import load_dotenv
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from . import settings  # noqa: F401 (reads .env)
 from .bills import FileProblem
-
-load_dotenv(Path(__file__).parent.parent / ".env")
 
 BASE_URLS = {
     "groq": "https://api.groq.com/openai/v1",
@@ -34,11 +32,23 @@ class AIProblem(Exception):
 
 
 class AIBusy(AIProblem):
-    """The free limit is reached for a moment. Try again after this many seconds."""
+    """Not now, but it may work after this many seconds."""
 
-    def __init__(self, seconds: float):
-        super().__init__(f"The AI's free limit is reached. It continues in {seconds:.0f} seconds.")
+    def __init__(self, message: str, seconds: float, limit_reached: bool = False):
+        super().__init__(message)
         self.seconds = seconds
+        self.limit_reached = limit_reached  # then every other photo must wait too
+
+
+@dataclass
+class AICall:
+    """What one request to the AI cost. No text from the bill is in it."""
+
+    model: str
+    outcome: str
+    milliseconds: int
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 class PrintedText(BaseModel):
@@ -93,8 +103,8 @@ def prepare_photo(photo: bytes) -> bytes:
     return result.getvalue()
 
 
-def read_photo(photo: bytes, wait: Callable[[float], None] = time.sleep) -> PrintedText:
-    image = base64.b64encode(prepare_photo(photo)).decode()
+def ask_ai(jpeg: bytes, log: Callable[[AICall], None] = lambda call: None) -> PrintedText:
+    """Ask once (again if the reply has the wrong shape). Raises AIBusy if it is worth trying later."""
     provider, key = os.getenv("LLM_PROVIDER", "groq"), os.getenv("LLM_API_KEY", "")
     if not key:
         raise AIProblem("No API key yet. Put it in backend/.env after LLM_API_KEY=")
@@ -104,8 +114,15 @@ def read_photo(photo: bytes, wait: Callable[[float], None] = time.sleep) -> Prin
     # Copying needs no thinking, and thinking uses up tokens.
     extra = {"reasoning_effort": "none"} if "qwen3" in model else {}
     client = openai.OpenAI(api_key=key, base_url=BASE_URLS[provider], timeout=60, max_retries=0)
+    image = base64.b64encode(jpeg).decode()
 
-    for attempt in range(4):
+    for _ in range(3):
+        start = time.monotonic()
+
+        def finished(outcome: str, usage=None):
+            log(AICall(model, outcome, round((time.monotonic() - start) * 1000),
+                       getattr(usage, "prompt_tokens", 0), getattr(usage, "completion_tokens", 0)))
+
         try:
             reply = client.chat.completions.create(
                 model=model,
@@ -115,21 +132,41 @@ def read_photo(photo: bytes, wait: Callable[[float], None] = time.sleep) -> Prin
                 ]}],
                 response_format={"type": "json_object"}, temperature=0, max_completion_tokens=1000, **extra,
             )
-            return PrintedText.model_validate_json(reply.choices[0].message.content or "")
-        except ValidationError:
-            continue  # the reply had the wrong shape, so ask again
-        except (openai.RateLimitError, openai.InternalServerError, openai.APITimeoutError) as error:
-            seconds = _seconds_to_wait(error)
-            if seconds > 90 or attempt == 3:
-                raise AIProblem("The AI's free limit is used up for now. Please try again later.") from None
-            wait(seconds)
-        except openai.AuthenticationError:
-            raise AIProblem("The AI provider did not accept the key in backend/.env.") from None
+        except openai.RateLimitError as error:
+            finished("limit reached")
+            raise AIBusy("The AI's free limit is used up for now.", _seconds_to_wait(error), limit_reached=True) from None
+        except (openai.InternalServerError, openai.APITimeoutError) as error:
+            finished("provider overloaded")
+            raise AIBusy("The AI provider is overloaded.", _seconds_to_wait(error)) from None
         except openai.APIConnectionError:
-            raise AIProblem("The AI provider can't be reached. Check the internet connection.") from None
+            finished("not reached")
+            raise AIBusy("The AI provider can't be reached. Check the internet connection.", 15) from None
+        except openai.AuthenticationError:
+            finished("refused")
+            raise AIProblem("The AI provider did not accept the key in backend/.env.") from None
         except openai.APIStatusError as error:
+            finished("refused")
             raise AIProblem(f"The AI provider refused the request (error {error.status_code}).") from None
+        try:
+            printed = PrintedText.model_validate_json(reply.choices[0].message.content or "")
+        except ValidationError:
+            finished("wrong shape", reply.usage)
+            continue
+        finished("read", reply.usage)
+        return printed
     raise AIProblem("The AI's answer was not complete. Please try this photo again.")
+
+
+def read_photo(photo: bytes, wait: Callable[[float], None] = time.sleep) -> PrintedText:
+    """For the command line: waits until the AI is free again. The website has a queue instead."""
+    jpeg = prepare_photo(photo)
+    for tries_left in (3, 2, 1, 0):
+        try:
+            return ask_ai(jpeg)
+        except AIBusy as busy:
+            if busy.seconds > 90 or not tries_left:
+                raise
+            wait(busy.seconds)
 
 
 def _seconds_to_wait(error: openai.APIError) -> float:

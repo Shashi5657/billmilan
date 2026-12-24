@@ -1,8 +1,13 @@
 import { sum } from "./format";
-import type { Result } from "./types";
+import type { AnswerValue, Result } from "./types";
 
 /** The person's answer to "is this the same bill?", by position in the list of results. */
-export type Answers = Record<number, "same" | "different">;
+export type Answers = Record<number, AnswerValue>;
+
+/** The answers that were saved earlier. */
+export function savedAnswers(results: Result[]): Answers {
+  return Object.fromEntries(results.flatMap((r, index) => (r.answer ? [[index, r.answer]] : [])));
+}
 
 /** Applies the answers. Two different bills become one missing bill and one without a paper bill. */
 export function applyAnswers(results: Result[], answers: Answers): Result[] {

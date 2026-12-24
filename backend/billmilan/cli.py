@@ -42,10 +42,15 @@ def main() -> None:
     match = commands.add_parser("match", help="compare your list with GSTR-2B")
     match.add_argument("bills", type=Path)
     match.add_argument("gstr2b", type=Path)
+    admin = commands.add_parser("admin", help="let an account see the numbers page")
+    admin.add_argument("email")
     args = parser.parse_args()
     try:
         if args.command == "read":
             read_photos(args.photos, args.shop.strip().upper(), args.save)
+        elif args.command == "admin":
+            from .accounts import make_admin  # only this command needs the database
+            print("Done." if make_admin(args.email) else "There is no account with this email.")
         else:
             match_bills(args.bills, args.gstr2b)
     except (FileProblem, AIProblem, OSError, UnicodeDecodeError) as problem:

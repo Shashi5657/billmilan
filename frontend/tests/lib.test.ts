@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { EMPTY_FIELDS, isReady, needsReview, update, type Item } from "../lib/bills";
-import { day, month, rupees, sum } from "../lib/format";
+import { EMPTY_FIELDS, isBlank, isReady, needsReview, type Item } from "../lib/bills";
+import { day, lastMonths, month, rupees, sum } from "../lib/format";
 import { supplierMessages, whatsappLink } from "../lib/message";
-import { applyAnswers, totals } from "../lib/result";
+import { applyAnswers, savedAnswers, totals } from "../lib/result";
 import type { Bill, Result } from "../lib/types";
 
 const bill = (number: string, tax = "180", supplier = "A"): Bill => ({
@@ -10,7 +10,7 @@ const bill = (number: string, tax = "180", supplier = "A"): Bill => ({
   taxable: "1000", cgst: "90", sgst: "90", igst: "0", cess: "0", tax,
 });
 const result = (status: Result["status"], at_risk = "0", changes: Partial<Result> = {}): Result => ({
-  status, reason: "", at_risk, bill: bill("1"), entry: null, ...changes,
+  status, reason: "", at_risk, bill: bill("1"), entry: null, bill_id: null, entry_key: null, answer: null, ...changes,
 });
 
 test("money and dates are written the Indian way", () => {
@@ -57,20 +57,34 @@ describe("messages to suppliers", () => {
   });
 });
 
-describe("the list of bills", () => {
-  const checked = (problems = {}, usable = true) => ({ fields: EMPTY_FIELDS, problems, usable });
-  const item: Item = { id: "a", label: "a.jpg", state: "read", checked: checked({ total: "?" }) };
+describe("is a bill finished?", () => {
+  const item = (problems = {}, usable = true, kept = false): Item => ({
+    id: "a", label: "a.jpg", state: "read", kept, checked: { fields: EMPTY_FIELDS, problems, usable },
+  });
 
   test("a bill with a problem waits until the person keeps it", () => {
-    expect(needsReview(item)).toBe(true);
-    expect(isReady(update([item], { type: "keep", id: "a" })[0])).toBe(true);
+    expect(isReady(item())).toBe(true);
+    expect(needsReview(item({ total: "?" }))).toBe(true);
+    expect(isReady(item({ total: "?" }, true, true))).toBe(true);
   });
-  test("a bill that misses an important value can't be kept", () => {
-    const [kept] = update([{ ...item, checked: checked({ bill_date: "?" }, false) }], { type: "keep", id: "a" });
-    expect(isReady(kept)).toBe(false);
+  test("a bill that misses an important value is never ready", () => {
+    expect(isReady(item({ bill_date: "?" }, false, true))).toBe(false);
   });
-  test("after a change, it must be kept again", () => {
-    const [kept] = update([item], { type: "keep", id: "a" });
-    expect(isReady(update([kept], { type: "read", id: "a", checked: checked({ total: "still wrong" }) })[0])).toBe(false);
+  test("a bill that is not read yet is neither ready nor to review", () => {
+    const waiting: Item = { id: "a", label: "a.jpg", state: "waiting" };
+    expect([isReady(waiting), needsReview(waiting)]).toEqual([false, false]);
   });
+  test("a new typed bill is blank until something is filled in", () => {
+    expect(isBlank({ ...EMPTY_FIELDS, buyer_gstin: "37X" })).toBe(true);
+    expect(isBlank({ ...EMPTY_FIELDS, total: "5" })).toBe(false);
+  });
+});
+
+test("saved answers go back to the right question", () => {
+  const list = [result("Matched"), result("Probably the same bill", "0", { answer: "different" })];
+  expect(savedAnswers(list)).toEqual({ 1: "different" });
+});
+
+test("the last months, also over the new year", () => {
+  expect(lastMonths(new Date(2027, 0, 31), 3)).toEqual(["2026-12", "2026-11", "2026-10"]);
 });
