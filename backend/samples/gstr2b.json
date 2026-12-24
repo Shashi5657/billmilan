@@ -1,0 +1,183 @@
+{
+  "data": {
+    "gstin": "37EWJXT9430K1Z8",
+    "rtnprd": "112026",
+    "version": "1.0",
+    "gendt": "14-12-2026",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "37KRTXM4827D1ZP",
+          "trdnm": "EXAMPLE PIPES",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "EP/26-27/0412",
+              "typ": "R",
+              "dt": "03-11-2026",
+              "val": 118000,
+              "txval": 100000,
+              "cgst": 9000,
+              "sgst": 9000,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            },
+            {
+              "inum": "EP/26-27/0455",
+              "typ": "R",
+              "dt": "18-11-2026",
+              "val": 54280,
+              "txval": 46000,
+              "cgst": 4140,
+              "sgst": 4140,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        },
+        {
+          "ctin": "37BSNXG5802B1ZJ",
+          "trdnm": "SAMPLE MOTORS",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "INV12",
+              "typ": "R",
+              "dt": "05-11-2026",
+              "val": 100300,
+              "txval": 85000,
+              "cgst": 7650,
+              "sgst": 7650,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        },
+        {
+          "ctin": "36HDWXP6319L1Z1",
+          "trdnm": "DEMO HDPE WORKS",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "DH1187",
+              "typ": "R",
+              "dt": "10-11-2026",
+              "val": 68676.47,
+              "txval": 58200.4,
+              "cgst": 0,
+              "sgst": 0,
+              "igst": 10476.07,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        },
+        {
+          "ctin": "37TCEXR7048Q1ZR",
+          "trdnm": "TEST CABLES",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "TC-773",
+              "typ": "R",
+              "dt": "11-11-2026",
+              "val": 42480,
+              "txval": 36000,
+              "cgst": 3240,
+              "sgst": 3240,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        },
+        {
+          "ctin": "37FZLXS2156N1Z1",
+          "trdnm": "TRIAL STARTERS",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "inv": [
+            {
+              "inum": "2319",
+              "typ": "R",
+              "dt": "14-11-2026",
+              "val": 14632,
+              "txval": 12400,
+              "cgst": 1116,
+              "sgst": 1116,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            },
+            {
+              "inum": "2402",
+              "typ": "R",
+              "dt": "27-11-2026",
+              "val": 9440,
+              "txval": 8000,
+              "cgst": 720,
+              "sgst": 720,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        }
+      ],
+      "cdnr": [
+        {
+          "ctin": "37KRTXM4827D1ZP",
+          "trdnm": "EXAMPLE PIPES",
+          "supfildt": "11-12-2026",
+          "supprd": "112026",
+          "nt": [
+            {
+              "ntnum": "CN-31",
+              "typ": "C",
+              "suptyp": "R",
+              "dt": "25-11-2026",
+              "val": 2360,
+              "txval": 2000,
+              "cgst": 180,
+              "sgst": 180,
+              "igst": 0,
+              "cess": 0,
+              "pos": "37",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

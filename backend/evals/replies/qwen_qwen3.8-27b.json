@@ -1,0 +1,254 @@
+{
+ "01-pipes.jpg": {
+  "seconds": 2.3,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Example Pipes Pvt Ltd",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "EP/26-27/0412",
+   "bill_date": "03-11-2026",
+   "taxable_value": "1,00,000.00",
+   "cgst": "9,000.00",
+   "sgst": "9,000.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 1,18,000.00"
+  }
+ },
+ "02-pipes.jpg": {
+  "seconds": 13.0,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Example Pipes Pvt Ltd",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "EP/26-27/0455",
+   "bill_date": "18-11-2026",
+   "taxable_value": "64,000.00",
+   "cgst": "5,760.00",
+   "sgst": "5,760.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "75,520.00"
+  }
+ },
+ "03-motors.jpg": {
+  "seconds": 26.5,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Sample Motors",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "INV-0012",
+   "bill_date": "5-Nov-2026",
+   "taxable_value": "85,000.00",
+   "cgst": "7,650.00",
+   "sgst": "7,650.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 1,00,300.00"
+  }
+ },
+ "04-motors.jpg": {
+  "seconds": 26.3,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Sample Motors",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "INV-0019",
+   "bill_date": "21-Nov-2026",
+   "taxable_value": "42,500.00",
+   "cgst": "3,825.00",
+   "sgst": "3,825.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 50,150.00"
+  }
+ },
+ "05-hdpe.jpg": {
+  "seconds": 26.4,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Demo HDPE Works",
+   "supplier_gstin": "36HDWXP6319L1Z1",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "DH1187",
+   "bill_date": "09/11/2026",
+   "taxable_value": "58,200.00",
+   "cgst": null,
+   "sgst": null,
+   "igst": "10,476.00",
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 68,676.00"
+  }
+ },
+ "06-cables.jpg": {
+  "seconds": 27.5,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Test Cables",
+   "supplier_gstin": "37TCExR7048Q1Z8",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "TC-773",
+   "bill_date": "11.11.2026",
+   "taxable_value": "36,000.00",
+   "cgst": "3,240.00",
+   "sgst": "3,240.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "42,480.00"
+  }
+ },
+ "07-starters.jpg": {
+  "seconds": 26.6,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Trial Starters",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "2391",
+   "bill_date": "14/11/26",
+   "taxable_value": "12,400.00",
+   "cgst": "1,116.00",
+   "sgst": "1,116.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 14,632.00"
+  }
+ },
+ "08-motors.jpg": {
+  "seconds": 27.6,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Sample Motors",
+   "supplier_gstin": "37BSNXC5802B1ZJ",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "INV-0027",
+   "bill_date": "2-Dec-2026",
+   "taxable_value": "39,000.00",
+   "cgst": "3,510.00",
+   "sgst": "3,510.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "46,020.00"
+  }
+ },
+ "09-handwritten.jpg": {
+  "seconds": 26.8,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Trial Starters",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "2407",
+   "bill_date": "28/11/26",
+   "taxable_value": "6,100.00",
+   "cgst": "549.00",
+   "sgst": "549.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 7,198.00"
+  }
+ },
+ "10-crowded.jpg": {
+  "seconds": 26.7,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Example Pipes Pvt Ltd",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "EP/26-27/0467",
+   "bill_date": "24-11-2026",
+   "taxable_value": "21,383.73",
+   "cgst": "1,924.54",
+   "sgst": "1,924.54",
+   "igst": null,
+   "cess": null,
+   "round_off": "0.19",
+   "total": "25,233.00"
+  }
+ },
+ "11-quotation.jpg": {
+  "seconds": 26.5,
+  "printed": {
+   "document": "other",
+   "supplier_name": "Sample Motors",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "QT-0088",
+   "bill_date": "12-Nov-2026",
+   "taxable_value": "31,000.00",
+   "cgst": "2,790.00",
+   "sgst": "2,790.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 36,580.00"
+  }
+ },
+ "12-no-buyer-gstin.jpg": {
+  "seconds": 26.4,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Test Cables",
+   "supplier_gstin": "37TCEXR7048Q1ZR",
+   "buyer_gstin": null,
+   "bill_number": "TC-790",
+   "bill_date": "19.11.2026",
+   "taxable_value": "13,500.00",
+   "cgst": "1,215.00",
+   "sgst": "1,215.00",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "15,930.00"
+  }
+ },
+ "13-dark-and-tilted.jpg": {
+  "seconds": 26.3,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Demo HDPE Works",
+   "supplier_gstin": "36HDWXP6319L1Z1",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "DH1203",
+   "bill_date": "23/11/2026",
+   "taxable_value": "37,350.00",
+   "cgst": null,
+   "sgst": null,
+   "igst": "6,723.00",
+   "cess": null,
+   "round_off": null,
+   "total": "₹ 44,073.00"
+  }
+ },
+ "14-wrong-total.jpg": {
+  "seconds": 26.2,
+  "printed": {
+   "document": "tax_invoice",
+   "supplier_name": "Trial Starters",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "buyer_gstin": "37EWJXT9430K1Z8",
+   "bill_number": "2398",
+   "bill_date": "20/11/26",
+   "taxable_value": "7,950.00",
+   "cgst": "715.50",
+   "sgst": "715.50",
+   "igst": null,
+   "cess": null,
+   "round_off": null,
+   "total": "10,281.00"
+  }
+ }
+}

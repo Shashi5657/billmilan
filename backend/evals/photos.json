@@ -1,0 +1,160 @@
+{
+ "shop": "37EWJXT9430K1Z8",
+ "today": "2026-12-24",
+ "photos": {
+  "01-pipes.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "number": "EP/26-27/0412",
+   "date": "2026-11-03",
+   "taxable": "100000.00",
+   "cgst": "9000.00",
+   "sgst": "9000.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "02-pipes.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "number": "EP/26-27/0455",
+   "date": "2026-11-18",
+   "taxable": "64000.00",
+   "cgst": "5760.00",
+   "sgst": "5760.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "03-motors.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "number": "INV-0012",
+   "date": "2026-11-05",
+   "taxable": "85000.00",
+   "cgst": "7650.00",
+   "sgst": "7650.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "04-motors.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "number": "INV-0019",
+   "date": "2026-11-21",
+   "taxable": "42500.00",
+   "cgst": "3825.00",
+   "sgst": "3825.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "05-hdpe.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "36HDWXP6319L1Z1",
+   "number": "DH1187",
+   "date": "2026-11-09",
+   "taxable": "58200.00",
+   "cgst": "0",
+   "sgst": "0",
+   "igst": "10476.00",
+   "needs_review": false
+  },
+  "06-cables.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37TCEXR7048Q1ZR",
+   "number": "TC-773",
+   "date": "2026-11-11",
+   "taxable": "36000.00",
+   "cgst": "3240.00",
+   "sgst": "3240.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "07-starters.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "number": "2391",
+   "date": "2026-11-14",
+   "taxable": "12400.00",
+   "cgst": "1116.00",
+   "sgst": "1116.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "08-motors.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "number": "INV-0027",
+   "date": "2026-12-02",
+   "taxable": "39000.00",
+   "cgst": "3510.00",
+   "sgst": "3510.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "09-handwritten.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "number": "2407",
+   "date": "2026-11-28",
+   "taxable": "6100.00",
+   "cgst": "549.00",
+   "sgst": "549.00",
+   "igst": "0",
+   "needs_review": false
+  },
+  "10-crowded.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37KRTXM4827D1ZP",
+   "number": "EP/26-27/0467",
+   "date": "2026-11-24",
+   "taxable": "21383.73",
+   "cgst": "1924.54",
+   "sgst": "1924.54",
+   "igst": "0",
+   "needs_review": false
+  },
+  "11-quotation.jpg": {
+   "document": "other",
+   "supplier_gstin": "37BSNXG5802B1ZJ",
+   "number": "QT-0088",
+   "date": "2026-11-12",
+   "taxable": "31000.00",
+   "cgst": "2790.00",
+   "sgst": "2790.00",
+   "igst": "0",
+   "needs_review": true
+  },
+  "12-no-buyer-gstin.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37TCEXR7048Q1ZR",
+   "number": "TC-790",
+   "date": "2026-11-19",
+   "taxable": "13500.00",
+   "cgst": "1215.00",
+   "sgst": "1215.00",
+   "igst": "0",
+   "needs_review": true
+  },
+  "13-dark-and-tilted.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "36HDWXP6319L1Z1",
+   "number": "DH1203",
+   "date": "2026-11-23",
+   "taxable": "37350.00",
+   "cgst": "0",
+   "sgst": "0",
+   "igst": "6723.00",
+   "needs_review": false
+  },
+  "14-wrong-total.jpg": {
+   "document": "tax_invoice",
+   "supplier_gstin": "37FZLXS2156N1Z1",
+   "number": "2398",
+   "date": "2026-11-20",
+   "taxable": "7950.00",
+   "cgst": "715.50",
+   "sgst": "715.50",
+   "igst": "0",
+   "needs_review": true
+  }
+ }
+}
