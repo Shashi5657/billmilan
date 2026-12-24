@@ -28,7 +28,7 @@ function Month({ me, month }: { me: Me; month: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const onError = useCallback((problem: Error) => setError(problem.message), []);
-  const { source, isLoaded, isUploading } = useSavedBills(month, me.shop!.gstin, onError);
+  const { source, isLoaded, isUploading } = useSavedBills(month, me.shop!.gstin, !me.reads_in_background, onError);
 
   // Saved photos are safe on the server, but one that is still on its way would be lost.
   useEffect(() => {

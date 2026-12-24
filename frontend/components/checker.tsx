@@ -111,7 +111,7 @@ export function Checker({ title, intro, picker, shop, bills, onAnswer }: Props) 
 
       {items.length > 0 && (
         <section className="gutter grid items-start gap-x-12 gap-y-8 py-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:py-10">
-          <BillList items={items} openId={open?.id} pauseSeconds={bills.pauseSeconds} onOpen={choose}
+          <BillList items={items} openId={open?.id} pauseSeconds={bills.pauseSeconds} needsOpenPage={bills.needsOpenPage} onOpen={choose}
             onAgain={(id) => run(() => bills.readAgain!(id))} onRemove={(id) => run(() => bills.remove(id))} />
           <div ref={editor} className="scroll-mt-4">
             {open && (open.checked || open.state === "failed") ? (

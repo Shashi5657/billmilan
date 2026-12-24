@@ -1,5 +1,7 @@
 # BillMilan
 
+[![Tests](https://github.com/Shashi5657/billmilan/actions/workflows/tests.yml/badge.svg)](https://github.com/Shashi5657/billmilan/actions/workflows/tests.yml)
+
 Small shops in India pay GST when they buy goods. They can normally take that tax back only if the
 supplier reported the bill to the government. The reported bills are in a file called GSTR-2B.
 
@@ -65,6 +67,8 @@ To see the numbers page, make your account an admin: `uv run billmilan admin you
   provider asks. There are daily limits per shop and for all shops together.
 - **Accounts:** Argon2 password hashes, sessions stored as hashes, limited password guesses, and one
   button that deletes everything.
+- **Only the website can use the API.** Both know a secret, and the API refuses everybody else.
+- **Photos are deleted after 60 days.** The values stay.
 - **Numbers page:** speed, errors, cost, and how often a person was needed.
 
 ## Code
@@ -104,6 +108,20 @@ cd backend && uv run pytest        # needs the database, uses its own copy
 cd backend && uv run python evals/read_photos.py --saved
 cd frontend && npm test
 ```
+
+## Put it online
+
+Free on [Vercel](https://vercel.com) (website and API) and [Neon](https://neon.com) (database).
+
+1. **Database:** create a project on Neon, in Singapore, and copy its connection string. The tables
+   are made when the API starts.
+2. **Secret:** make a long random text: `uv run python -c "import secrets; print(secrets.token_urlsafe(32))"`
+3. **API:** on Vercel, import this repository with **`backend`** as the root directory. Set
+   `DATABASE_URL`, `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL`, `WEB_SECRET` and `PRODUCTION=1`.
+4. **Website:** import the same repository again with **`frontend`** as the root directory. Set
+   `API_URL` to the address of the API, and the same `WEB_SECRET`.
+
+Vercel has no worker in the background. There, photos are read while somebody has the bills page open.
 
 ## Limits
 

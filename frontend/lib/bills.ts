@@ -15,6 +15,7 @@ export type Item = {
 export type BillSource = {
   items: Item[];
   pauseSeconds: number; // the AI's free limit is reached for this long
+  needsOpenPage?: boolean; // photos are only read while this page is open
   gstr2b?: string; // name of the file
   check: (id: string, fields: Fields) => Promise<void>;
   keep: (id: string) => Promise<void>;

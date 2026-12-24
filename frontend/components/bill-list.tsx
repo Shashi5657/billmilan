@@ -7,12 +7,13 @@ type Props = {
   items: Item[];
   openId?: string;
   pauseSeconds: number;
+  needsOpenPage?: boolean;
   onOpen: (id: string) => void;
   onAgain: (id: string) => void;
   onRemove: (id: string) => void;
 };
 
-export function BillList({ items, openId, pauseSeconds, onOpen, onAgain, onRemove }: Props) {
+export function BillList({ items, openId, pauseSeconds, needsOpenPage, onOpen, onAgain, onRemove }: Props) {
   const done = items.filter((item) => item.state === "read").length;
   const busy = items.some((item) => item.state !== "read" && item.state !== "failed");
   return (
@@ -22,8 +23,11 @@ export function BillList({ items, openId, pauseSeconds, onOpen, onAgain, onRemov
           <p role="status">Read {done} of {items.length} photos</p>
           <progress className="mt-1 h-3 w-full appearance-none overflow-hidden rounded-sm bg-carbon/15 [&::-moz-progress-bar]:bg-carbon [&::-webkit-progress-bar]:bg-carbon/15 [&::-webkit-progress-value]:bg-carbon" value={done} max={items.length} aria-label="Photos read" />
           {pauseSeconds > 3 && pauseSeconds < Infinity && (
-            <p className="text-carbon-soft">The AI’s free limit is reached. Reading continues {inTime(pauseSeconds)}. You can close this page.</p>
+            <p className="text-carbon-soft">The AI’s free limit is reached. Reading continues {inTime(pauseSeconds)}. </p>
           )}
+          <p className="text-carbon-soft">
+            {needsOpenPage ? "Keep this page open. If you close it, reading continues when you come back." : "You can close this page. Reading continues without it."}
+          </p>
         </div>
       )}
       <ul className="border-t-2 border-carbon">

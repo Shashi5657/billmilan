@@ -41,7 +41,3 @@ def used(key: str, window: str = "day") -> int:
                            (key, window)).fetchone()
     return row["count"] if row else 0
 
-
-def forget_old() -> None:
-    with connect() as conn:
-        conn.execute("DELETE FROM usage WHERE window_start < now() - interval '2 days'")

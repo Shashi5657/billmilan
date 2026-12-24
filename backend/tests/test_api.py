@@ -69,13 +69,14 @@ def test_wrong_password_and_unknown_email_look_the_same():
 def test_guessing_passwords_is_stopped_but_only_for_that_network(monkeypatch):
     monkeypatch.setattr(settings, "WRONG_PASSWORDS", 2)
     new_shop()
-    client = TestClient(app)
+    monkeypatch.setattr(settings, "WEB_SECRET", "secret")
+    client = TestClient(app, headers={"x-web-secret": "secret", "x-visitor-address": "9.9.9.9"})
     login = {"email": "shop@example.com", "password": PASSWORD}
     guess = lambda: client.post("/sign-in", json={**login, "password": "wrong"}).status_code
     assert client.post("/sign-in", json=login).status_code == 204  # a right password is not counted
     assert [guess(), guess(), guess()] == [400, 400, 429]
     assert client.post("/sign-in", json=login).status_code == 429
-    assert client.post("/sign-in", json=login, headers={"x-test-ip": "1.2.3.4"}).status_code == 204
+    assert client.post("/sign-in", json=login, headers={"x-visitor-address": "1.2.3.4"}).status_code == 204
 
 
 @pytest.mark.parametrize("login", [{"email": "no-email", "password": PASSWORD}, {"email": "a@example.com", "password": "short"}])
@@ -193,7 +194,56 @@ def test_daily_photo_limit(monkeypatch):
 def test_huge_requests_are_refused():
     client = new_shop()
     assert upload(client, b"x" * 4_000_001).status_code == 422
-    assert client.put(f"{NOVEMBER}/gstr2b", content=b"x" * 8_000_001).status_code == 413
+    assert client.put(f"{NOVEMBER}/gstr2b", content=b"x" * 4_400_001).status_code == 413
+    assert "bigger than 1 MB" in add_gstr2b(client, content="x" * 1_000_001).json()["detail"]
+    assert client.post(f"{NOVEMBER}/bills", json=GOOD.model_copy(update={"total": "1" * 121}).model_dump()).status_code == 422
+
+
+def test_daily_gstr2b_limit(monkeypatch):
+    monkeypatch.setattr(settings, "GSTR2B_PER_SHOP", 1)
+    client = new_shop()
+    assert [add_gstr2b(client).status_code, add_gstr2b(client).status_code] == [204, 429]
+
+
+def test_photos_are_deleted_after_a_while_but_not_the_values():
+    client = new_shop()
+    old, new, unread = [upload(client, photo((60, 80 + i))).json()["id"] for i in range(3)]
+    client.put(f"/bills/{old}", json=GOOD.model_dump())
+    client.put(f"/bills/{new}", json=GOOD.model_dump())
+    with db.connect() as conn:
+        conn.execute("UPDATE bills SET created_at = now() - interval '61 days' WHERE id IN (%s, %s)", (old, unread))
+    db.delete_old()
+    assert [b["has_photo"] for b in client.get(NOVEMBER).json()["bills"] if b["id"] == old] == [False]
+    assert client.get(f"/bills/{old}/photo").status_code == 404
+    assert client.get(f"/bills/{new}/photo").status_code == client.get(f"/bills/{unread}/photo").status_code == 200
+
+
+# ---------- online ----------
+
+def test_api_answers_only_the_website(monkeypatch):
+    monkeypatch.setattr(settings, "WEB_SECRET", "secret")
+    client = TestClient(app)
+    assert client.get("/sample").status_code == client.get("/docs").status_code == 403
+    assert client.get("/sample", headers={"x-web-secret": "wrong"}).status_code == 403
+    assert client.get("/sample", headers={"x-web-secret": "secret"}).status_code == 200
+
+
+def test_api_does_not_start_online_without_the_secret(monkeypatch):
+    monkeypatch.setattr(settings, "PRODUCTION", True)
+    with pytest.raises(RuntimeError, match="WEB_SECRET"), TestClient(app):
+        pass
+
+
+def test_open_page_reads_photos_when_there_is_no_worker(ai, monkeypatch):  # noqa: F811
+    client = new_shop()
+    upload(client)
+    assert client.post("/work").json() == {"found": False}  # the worker does it
+    monkeypatch.setattr(settings, "READS_IN_BACKGROUND", False)
+    ai.replies.append(GOOD.model_dump_json())
+    assert client.post("/work").json() == {"found": True}
+    assert client.get(NOVEMBER).json()["bills"][0]["state"] == "read"
+    assert client.post("/work").json() == {"found": False}
+    assert TestClient(app).post("/work").status_code == 401
 
 
 # ---------- numbers ----------

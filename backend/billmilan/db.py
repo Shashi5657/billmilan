@@ -44,6 +44,15 @@ def connect_as_shop(shop_id: UUID):
         yield conn
 
 
+def delete_old() -> None:
+    """Runs when the server starts. Deletes what is no longer needed."""
+    with connect() as conn:
+        conn.execute("""UPDATE bills SET photo = NULL WHERE photo IS NOT NULL AND state = 'read'
+                        AND created_at < now() - make_interval(days => %s)""", (settings.PHOTO_DAYS,))
+        conn.execute("DELETE FROM usage WHERE window_start < now() - interval '2 days'")
+        conn.execute("DELETE FROM sessions WHERE expires_at <= now()")
+
+
 def create_tables() -> None:
     with psycopg.connect(settings.DATABASE_URL, connect_timeout=5) as conn:
         conn.execute("SELECT pg_advisory_xact_lock(20261224)")  # two servers may start at once

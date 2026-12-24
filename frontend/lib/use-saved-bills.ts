@@ -13,7 +13,7 @@ function toItem(bill: api.SavedBill): Item {
 }
 
 /** The bills of one month, saved on the server. The browser asks for news while photos are being read. */
-export function useSavedBills(month: string, shopGstin: string, onError: (error: Error) => void) {
+export function useSavedBills(month: string, shopGstin: string, needsOpenPage: boolean, onError: (error: Error) => void) {
   const [saved, setSaved] = useState<api.SavedBill[]>();
   const [uploads, setUploads] = useState<Upload[]>([]); // photos on their way to the server
   const [gstr2b, setGstr2b] = useState<string>();
@@ -41,6 +41,20 @@ export function useSavedBills(month: string, shopGstin: string, onError: (error:
     return () => clearInterval(timer);
   }, [isWorking, refresh]);
 
+  // Online there is no worker in the background, so the open page asks for one photo after the other.
+  useEffect(() => {
+    if (!isWorking || !needsOpenPage) return;
+    let stopped = false;
+    (async () => {
+      while (!stopped) {
+        const { found } = await api.readNextPhoto().catch(() => ({ found: false }));
+        if (found) await refresh().catch(() => {});
+        else await new Promise((done) => setTimeout(done, 2000)); // all photos wait for the free limit
+      }
+    })();
+    return () => { stopped = true; };
+  }, [isWorking, needsOpenPage, refresh]);
+
   function put(bill: api.SavedBill) {
     changes.current++;
     setSaved((list = []) => (list.some((b) => b.id === bill.id) ? list.map((b) => (b.id === bill.id ? bill : b)) : [...list, bill]));
@@ -60,6 +74,7 @@ export function useSavedBills(month: string, shopGstin: string, onError: (error:
   const source: BillSource = {
     items: [...(saved ?? []).map(toItem), ...uploads],
     pauseSeconds: Math.min(...(saved ?? []).filter((b) => b.state === "waiting").map((b) => b.wait_seconds), Infinity),
+    needsOpenPage,
     gstr2b,
     check: async (id, fields) => put(await api.correctBill(id, fields)),
     keep: async (id) => put(await api.keepBill(id)),

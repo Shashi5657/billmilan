@@ -2,6 +2,7 @@
 
 import json
 import os
+import secrets
 import threading
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -12,12 +13,12 @@ from uuid import UUID
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from . import accounts, limits, photo_queue, settings, shop_bills
 from .bills import Bill, FileProblem
 from .check import CheckedBill, check
-from .db import create_tables
+from .db import create_tables, delete_old
 from .gstr2b import Statement
 from .match import compare
 from .numbers import numbers
@@ -25,15 +26,19 @@ from .settings import BACKEND
 from .vision import PrintedText
 
 MAX_PHOTO = 4_000_000  # bytes. The website makes photos smaller before it sends them.
-MAX_BODY = 8_000_000
+MAX_BODY = 4_400_000  # Vercel refuses more than 4.5 MB
+MAX_GSTR2B = 1_000_000  # about 2,000 bills
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    if settings.PRODUCTION and not settings.WEB_SECRET:
+        raise RuntimeError("Set WEB_SECRET. Without it, anybody can use the API directly.")
     create_tables()
+    delete_old()
     stop = threading.Event()
-    worker = threading.Thread(target=photo_queue.work, args=(stop,), daemon=True)
-    worker.start()
+    if settings.READS_IN_BACKGROUND:
+        threading.Thread(target=photo_queue.work, args=(stop,), daemon=True).start()
     yield
     stop.set()
 
@@ -42,7 +47,10 @@ app = FastAPI(title="BillMilan", lifespan=lifespan)
 
 
 @app.middleware("http")
-async def refuse_huge_requests(request: Request, call_next):
+async def only_the_website(request: Request, call_next):
+    secret = request.headers.get("x-web-secret", "")
+    if settings.WEB_SECRET and not secrets.compare_digest(secret.encode(), settings.WEB_SECRET.encode()):
+        return JSONResponse({"detail": "Please use the website."}, 403)
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
         return JSONResponse({"detail": "This file is too big."}, 413)
     return await call_next(request)
@@ -66,8 +74,9 @@ COOKIE = "bm_session"
 
 
 def network(request: Request) -> str:
-    address = request.headers.get(settings.CLIENT_IP_HEADER, "") if settings.CLIENT_IP_HEADER else ""
-    return address.split(",")[0].strip() or "everybody"
+    # Only the website knows the secret, so only then this header can be believed.
+    address = request.headers.get("x-visitor-address", "") if settings.WEB_SECRET else ""
+    return address or "everybody"
 
 
 def signed_in(bm_session: Annotated[str | None, Cookie()] = None) -> dict:
@@ -201,7 +210,7 @@ def sign_out(response: Response, bm_session: Annotated[str | None, Cookie()] = N
 def me(user: User):
     shop = {"gstin": user["gstin"], "name": user["shop_name"]} if user["shop_id"] else None
     return {"email": user["email"], "is_admin": user["is_admin"], "shop": shop,
-            "ai_provider": os.getenv("LLM_PROVIDER", "groq")}
+            "ai_provider": os.getenv("LLM_PROVIDER", "groq"), "reads_in_background": settings.READS_IN_BACKGROUND}
 
 
 @app.put("/shop", status_code=204)
@@ -217,6 +226,17 @@ def delete_account(request: Password, response: Response, user: User):
 
 # ---------- the saved bills of a shop ----------
 
+class BillFields(PrintedText):
+    """What a person sends. The AI's own replies are short already."""
+
+    @field_validator("*")
+    @classmethod
+    def short(cls, value):
+        if value and len(value) > 120:
+            raise ValueError("too long")
+        return value
+
+
 class Answer(BaseModel):
     answer: Literal["same", "different"]
     entry_key: str = Field(max_length=300)
@@ -224,7 +244,7 @@ class Answer(BaseModel):
 
 class Gstr2bFile(BaseModel):
     name: str = Field(max_length=200)
-    content: str = Field(max_length=MAX_BODY)
+    content: str
 
 
 def photo_limits(owner: dict) -> dict[str, int]:
@@ -257,12 +277,12 @@ def add_photo(month: Month, photo: UploadFile, owner: Owner):
 
 
 @app.post("/months/{month}/bills", status_code=201)
-def add_typed(month: Month, fields: PrintedText, owner: Owner):
+def add_typed(month: Month, fields: BillFields, owner: Owner):
     return item_json(shop_bills.add_typed(owner["shop_id"], month, fields), owner["gstin"])
 
 
 @app.put("/bills/{bill_id}")
-def correct(bill_id: UUID, fields: PrintedText, owner: Owner):
+def correct(bill_id: UUID, fields: BillFields, owner: Owner):
     return item_json(shop_bills.correct(owner["shop_id"], bill_id, fields), owner["gstin"])
 
 
@@ -285,6 +305,12 @@ def read_again(bill_id: UUID, owner: Owner):
         raise
 
 
+@app.post("/work", dependencies=[Depends(shop_owner)])
+def work():
+    """Reads the next photo in the queue, of any shop, when there is no worker in the background."""
+    return {"found": not settings.READS_IN_BACKGROUND and photo_queue.read_one()}
+
+
 @app.post("/bills/{bill_id}/answer", status_code=204)
 def answer(bill_id: UUID, request: Answer, owner: Owner):
     shop_bills.change(owner["shop_id"], bill_id, answer=request.answer, answer_for=request.entry_key)
@@ -305,6 +331,10 @@ def bill_photo(bill_id: UUID, owner: Owner):
 
 @app.put("/months/{month}/gstr2b", status_code=204)
 def save_gstr2b(month: Month, file: Gstr2bFile, owner: Owner):
+    if len(file.content) > MAX_GSTR2B:
+        raise FileProblem("This GSTR-2B file is bigger than 1 MB. BillMilan is made for small shops.")
+    limits.use({f"gstr2b:{owner['shop_id']}": settings.GSTR2B_PER_SHOP, "gstr2b": settings.GSTR2B_TOTAL},
+               "Too many GSTR-2B files today. Please try again tomorrow.")
     shop_bills.save_statement(owner["shop_id"], owner["gstin"], month, file.name, file.content)
 
 
@@ -332,11 +362,11 @@ def numbers_page():
 # ---------- the sample shop: real AI replies that were saved, so it is free and needs no account ----------
 
 class SampleBill(BaseModel):
-    fields: PrintedText
+    fields: BillFields
 
 
 class SampleBills(BaseModel):
-    bills: list[PrintedText] = Field(min_length=1, max_length=50)
+    bills: list[BillFields] = Field(min_length=1, max_length=50)
 
 
 def sample_file(name: str) -> str:

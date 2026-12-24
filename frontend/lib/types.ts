@@ -35,7 +35,7 @@ export type Sample = { shop_gstin: string; photos: (CheckedPhoto & { name: strin
 
 export type Shop = { gstin: string; name: string };
 
-export type Me = { email: string; is_admin: boolean; shop: Shop | null; ai_provider: string };
+export type Me = { email: string; is_admin: boolean; shop: Shop | null; ai_provider: string; reads_in_background: boolean };
 
 export type Numbers = {
   days: number; read: number; needed_review: number; waiting: number; failed: number;

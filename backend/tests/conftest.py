@@ -2,8 +2,8 @@
 
 import os
 
-os.environ["DATABASE_URL"] = "postgresql://billmilan:billmilan@127.0.0.1:5434/billmilan_test_%d" % os.getpid()
-os.environ["CLIENT_IP_HEADER"] = "x-test-ip"
+SERVER = os.getenv("TEST_SERVER") or "postgresql://billmilan:billmilan@127.0.0.1:5434"
+os.environ["DATABASE_URL"] = f"{SERVER}/billmilan_test_{os.getpid()}"
 
 import psycopg
 import pytest
@@ -13,9 +13,9 @@ from billmilan import db, settings
 
 @pytest.fixture(scope="session")
 def tables():
-    server, name = settings.DATABASE_URL.rsplit("/", 1)
+    name = settings.DATABASE_URL.rsplit("/", 1)[1]
     try:
-        main = psycopg.connect(f"{server}/billmilan", autocommit=True, connect_timeout=3)
+        main = psycopg.connect(f"{SERVER}/postgres", autocommit=True, connect_timeout=3)
         main.execute(f"CREATE DATABASE {name}")
     except psycopg.OperationalError:
         pytest.fail("The database is not running. Start it with: docker compose up -d --wait")

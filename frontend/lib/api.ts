@@ -47,6 +47,7 @@ export const correctBill = (id: string, fields: Fields) => call<SavedBill>("PUT"
 export const keepBill = (id: string) => call<SavedBill>("POST", `/bills/${id}/keep`);
 export const readAgain = (id: string) => call("POST", `/bills/${id}/read-again`);
 export const removeBill = (id: string) => call("DELETE", `/bills/${id}`);
+export const readNextPhoto = () => call<{ found: boolean }>("POST", "/work");
 export const saveAnswer = (id: string, answer: string, entry_key: string) => call("POST", `/bills/${id}/answer`, { answer, entry_key });
 export const saveGstr2b = (month: string, name: string, content: string) => call("PUT", `/months/${month}/gstr2b`, { name, content });
 export const getReport = (month: string) => call<Report>("GET", `/months/${month}/report`);

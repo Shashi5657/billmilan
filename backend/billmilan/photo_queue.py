@@ -10,7 +10,6 @@ from datetime import date
 
 from psycopg.types.json import Jsonb
 
-from . import limits
 from .check import check
 from .db import connect
 from .vision import AIBusy, AICall, AIProblem, ask_ai
@@ -102,7 +101,6 @@ def read_one() -> bool:
 
 def work(stop: threading.Event) -> None:
     """Runs next to the API in its own thread until the server stops."""
-    limits.forget_old()
     while not stop.is_set():
         try:
             busy = read_one()

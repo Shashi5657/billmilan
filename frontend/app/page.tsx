@@ -59,7 +59,7 @@ export default function Home() {
           <div className="gutter grid gap-x-14 gap-y-8 py-14 md:grid-cols-3">
             <h2 className="text-3xl sm:text-4xl">Good to know before you start</h2>
             <p><strong>AI only copies the text.</strong> Normal code does all the calculations and the matching, so the same bills always give the same result.</p>
-            <p><strong>You can delete everything.</strong> Your bills are saved in your account, and only your account can open them. Each photo is sent to an AI company to be read.</p>
+            <p><strong>You can delete everything.</strong> Your bills are saved in your account, and only your account can open them. Each photo is sent to an AI company to be read, and we delete it after 60 days.</p>
           </div>
         </section>
       </main>

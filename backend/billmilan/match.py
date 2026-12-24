@@ -11,6 +11,7 @@ from datetime import date
 from decimal import Decimal
 from difflib import SequenceMatcher
 from enum import StrEnum
+from functools import lru_cache
 
 from .bills import Bill
 from .gstin import is_valid
@@ -41,10 +42,13 @@ class Result:
 
 # ---------- small questions about two bills ----------
 
+# lru_cache remembers earlier answers (like useMemo): the same numbers are compared many times.
+@lru_cache(10_000)
 def _exact(number: str) -> str:
     return "".join(number.split()).upper()
 
 
+@lru_cache(10_000)
 def _parts(number: str) -> list[str]:
     """INV-0012, inv/12 and INV 12 all become ["INV", "12"]."""
     return [p.lstrip("0") or "0" for p in re.findall(r"[A-Z]+|\d+", number.upper())]
